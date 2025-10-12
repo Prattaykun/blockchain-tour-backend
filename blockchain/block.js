@@ -12,21 +12,40 @@ class Block {
     this.nonce = 0;
   }
 
-  hashTransactionData(data) {
-    // Hash the sensitive transaction data
-    return {
-      userHash: SHA256(data.userId + data.fullName + data.email).toString(),
-      travelHash: SHA256(
-        data.productIds.join('') + 
-        data.categories.join('') + 
-        data.paymentStatus
-      ).toString(),
-      metadata: {
-        timestamp: data.timestamp,
-        totalAmount: data.totalAmount
-      }
-    };
+hashTransactionData(data) {
+  if (!data) return {};
+
+  // If genesis block or pre-hashed data is passed
+  if (data.userHash && data.travelHash) {
+    return data; // already hashed, just return it
   }
+
+  // Normal case
+  const {
+    userId = '',
+    fullName = '',
+    email = '',
+    productIds = [],
+    categories = [],
+    paymentStatus = '',
+    timestamp = '',
+    totalAmount = 0
+  } = data;
+
+  return {
+    userHash: SHA256(userId + fullName + email).toString(),
+    travelHash: SHA256(
+      productIds.join('') +
+      categories.join('') +
+      paymentStatus
+    ).toString(),
+    metadata: {
+      timestamp,
+      totalAmount
+    }
+  };
+}
+
 
   calculateHash() {
     return SHA256(

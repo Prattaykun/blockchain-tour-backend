@@ -1,12 +1,25 @@
-// index.js
+const express = require("express");
+const cors = require("cors");
+
+// 2. Initialize the app BEFORE using it
+const app = express();
+
+// 3. Middlewares
+app.use(cors());
+app.use(express.json());
+app.use(cors({
+  origin: '*', // or restrict later
+  methods: ['GET', 'POST'],
+  allowedHeaders: ['Content-Type']
+}));
 
 require('dotenv').config();
-const express = require('express');
+
 const Blockchain = require('./blockchain/Blockchain');
 const P2PServer = require('./network/p2pserver');
 const { supabase } = require('./utils/supabaseClient');
 
-const app = express();
+
 const PORT = process.env.PORT || 3001;
 
 // Initialize blockchain and P2P server
